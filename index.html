@@ -1,0 +1,839 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WOLF LABS // Talent Acquisition System</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;700;900&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        /* Variáveis de Cor - Tema "Corporate Tech / Talent Acquisition" */
+        :root {
+            --bg-base: #020617; /* Slate 950 */
+            --bg-panel: #0f172a; /* Slate 900 */
+            --accent-cyan: #06b6d4; /* Cyan 500 */
+            --accent-cyan-hover: #0891b2;
+            --accent-blue: #3b82f6; /* Blue 500 */
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --error-red: #f43f5e; /* Rose 500 */
+        }
+
+        body {
+            font-family: 'Montserrat', sans-serif;
+            background-color: var(--bg-base);
+            color: var(--text-main);
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            /* Padrão de fundo corporativo tech */
+            background-image: 
+                radial-gradient(circle at 80% 20%, rgba(6, 182, 212, 0.05) 0%, transparent 40%),
+                radial-gradient(circle at 20% 80%, rgba(59, 130, 246, 0.05) 0%, transparent 40%),
+                linear-gradient(rgba(255, 255, 255, 0.01) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.01) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 30px 30px, 30px 30px;
+        }
+
+        .tech-font { font-family: 'Space Mono', monospace; }
+        .cyan-glow { color: var(--accent-cyan); text-shadow: 0 0 15px rgba(6, 182, 212, 0.5); }
+        .blue-glow { color: var(--accent-blue); text-shadow: 0 0 15px rgba(59, 130, 246, 0.5); }
+
+        /* Painéis estilo Dashboard Corporativo */
+        .hud-panel {
+            background: rgba(15, 23, 42, 0.85);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid rgba(6, 182, 212, 0.2);
+            border-radius: 8px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.5), inset 0 0 20px rgba(6, 182, 212, 0.02);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Cantos Tech */
+        .tech-corner {
+            position: absolute; width: 15px; height: 15px; border-color: var(--accent-cyan); border-style: solid; opacity: 0.5;
+        }
+        .tech-corner.tl { top: 10px; left: 10px; border-width: 2px 0 0 2px; }
+        .tech-corner.tr { top: 10px; right: 10px; border-width: 2px 2px 0 0; }
+        .tech-corner.bl { bottom: 10px; left: 10px; border-width: 0 0 2px 2px; }
+        .tech-corner.br { bottom: 10px; right: 10px; border-width: 0 2px 2px 0; }
+
+        /* NOVO EXERCÍCIO: Terminal Typing */
+        .terminal-box {
+            background: #000000;
+            border: 1px solid rgba(6, 182, 212, 0.3);
+            border-radius: 6px;
+            box-shadow: inset 0 0 20px rgba(6, 182, 212, 0.1);
+        }
+        .terminal-input {
+            background: transparent;
+            border: none;
+            border-bottom: 2px solid var(--accent-cyan);
+            color: var(--accent-cyan);
+            font-family: 'Space Mono', monospace;
+            font-size: 1.5rem;
+            text-align: center;
+            width: 150px;
+            padding: 5px;
+            outline: none;
+            text-transform: lowercase;
+            transition: all 0.3s;
+        }
+        .terminal-input:focus {
+            box-shadow: 0 10px 15px -3px rgba(6, 182, 212, 0.2);
+            border-bottom: 2px solid #fff;
+            color: #fff;
+        }
+
+        /* Botões de Múltipla Escolha */
+        .choice-btn {
+            background: rgba(2, 6, 23, 0.6);
+            border: 1px solid rgba(255,255,255,0.05);
+            color: var(--text-main);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer; padding: 18px 24px; border-radius: 6px;
+            text-align: left; font-weight: 500; font-size: 1rem;
+            display: flex; align-items: center; gap: 15px;
+            border-left: 3px solid transparent;
+        }
+        .choice-btn::before {
+            content: '\f054'; /* chevron-right */
+            font-family: 'FontAwesome'; color: var(--text-muted); transition: color 0.2s; font-size: 0.8rem;
+        }
+        .choice-btn:hover:not(.disabled) { 
+            background: #1e293b; transform: translateX(5px); border-left-color: rgba(6, 182, 212, 0.5); 
+        }
+        .choice-btn.selected { 
+            background: rgba(6, 182, 212, 0.1); border-color: var(--accent-cyan); border-left-color: var(--accent-cyan); color: white; 
+        }
+        .choice-btn.selected::before { color: var(--accent-cyan); }
+
+        /* Bug Detector */
+        .bug-word {
+            display: inline-block; padding: 6px 14px; margin: 4px;
+            border-radius: 4px; cursor: pointer; transition: all 0.2s;
+            background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.05);
+            font-weight: 600;
+        }
+        .bug-word:hover { background: rgba(255,255,255,0.1); }
+        .bug-word.selected { 
+            background: rgba(244, 63, 94, 0.15); color: var(--error-red); 
+            border: 1px solid var(--error-red); box-shadow: 0 0 10px rgba(244, 63, 94, 0.3); 
+        }
+
+        /* Syntax Builder */
+        .link-node {
+            background: rgba(2, 6, 23, 0.8); border: 1px solid rgba(255,255,255,0.1);
+            padding: 12px 24px; border-radius: 6px; cursor: pointer;
+            transition: 0.2s; font-size: 0.95rem; color: var(--text-main); font-weight: 600;
+        }
+        .link-node:hover { background: #1e293b; transform: translateY(-2px); border-color: var(--accent-blue); }
+        .link-node.selected { background: var(--accent-blue); color: #fff; border-color: var(--accent-blue); }
+
+        /* Selector Integrado (Inline Toggle) */
+        .inline-btn {
+            background: rgba(59, 130, 246, 0.1);
+            border: 1px dashed var(--accent-blue);
+            color: var(--accent-blue);
+            padding: 4px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            transition: all 0.2s;
+            font-family: 'Space Mono', monospace;
+            font-weight: bold;
+            display: inline-flex;
+            min-width: 100px;
+            justify-content: center;
+        }
+        .inline-btn:hover { background: rgba(59, 130, 246, 0.2); }
+        .inline-btn.active { 
+            background: var(--accent-blue); color: #fff; border-style: solid; 
+            box-shadow: 0 0 15px rgba(59, 130, 246, 0.4); 
+        }
+
+        /* Botão Principal */
+        .primary-btn {
+            background-color: var(--accent-cyan);
+            color: #020617;
+            border-radius: 6px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            transition: all 0.2s;
+            box-shadow: 0 4px 15px rgba(6, 182, 212, 0.3);
+        }
+        .primary-btn:hover {
+            background-color: #22d3ee;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(6, 182, 212, 0.5);
+        }
+
+        /* Barra de Progresso */
+        .progress-path { 
+            width: 100%; height: 4px; background: #1e293b; position: relative; margin-bottom: 40px; border-radius: 2px; overflow: hidden;
+        }
+        .progress-fill { 
+            position: absolute; top: 0; left: 0; height: 100%; 
+            background: var(--accent-cyan);
+            transition: width 0.5s ease; box-shadow: 0 0 10px var(--accent-cyan); 
+        }
+
+        /* Efeitos Visuais */
+        .hide { display: none !important; }
+        .fade-in { animation: fadeIn 0.4s ease-out forwards; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+
+        .watermark-bg {
+            position: absolute; right: 20px; top: 20px; opacity: 0.03; font-size: 180px; color: var(--accent-cyan); pointer-events: none;
+        }
+
+        /* Fita Ticker */
+        .ticker-wrap { 
+            width: 100%; overflow: hidden; 
+            background: #020617;
+            padding: 8px 0; border-bottom: 1px solid rgba(6, 182, 212, 0.2); 
+        }
+        .ticker { display: inline-block; white-space: nowrap; animation: ticker 40s linear infinite; font-size: 0.70rem; color: var(--accent-cyan); font-weight: 600; }
+        @keyframes ticker { 0% { transform: translateX(100%); } 100% { transform: translateX(-100%); } }
+
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: var(--bg-base); }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 4px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--accent-cyan); }
+    </style>
+</head>
+<body class="flex flex-col items-center">
+
+    <!-- Ticker -->
+    <div class="ticker-wrap tech-font uppercase tracking-widest fixed top-0 z-50">
+        <div class="ticker">
+            WOLF CORP /// TALENT ACQUISITION SYSTEM /// ASSESSING MODAL VERBS /// CAN, COULD, SHOULD /// ANALYZING CAREER PATHWAYS /// DREAM JOB PROTOCOL ACTIVE ///
+        </div>
+    </div>
+
+    <!-- Cabeçalho Principal -->
+    <header class="max-w-6xl mx-auto w-full flex justify-between items-center mt-16 mb-8 pb-6 relative z-10 border-b border-slate-800 px-4 md:px-8">
+        <div class="flex items-center gap-5">
+            <div class="w-14 h-14 bg-slate-900 rounded-lg flex items-center justify-center border border-cyan-500/30 shadow-[0_0_15px_rgba(6,182,212,0.2)]">
+                <span class="text-3xl text-cyan-400"><i class="fa-solid fa-user-tie"></i></span>
+            </div>
+            <div>
+                <h1 class="text-3xl font-black uppercase tracking-tight text-white">WOLF <span class="cyan-glow">LABS</span></h1>
+                <p class="text-[0.65rem] tech-font text-slate-400 uppercase tracking-[0.2em] mt-1">Node A2 • The Dream Job</p>
+            </div>
+        </div>
+        <div class="text-right">
+            <div class="text-[0.65rem] tech-font text-slate-400 uppercase tracking-widest mb-1">Skill Match Score</div>
+            <div class="text-2xl font-bold tech-font text-white" id="accuracy-display">0%</div>
+        </div>
+    </header>
+
+    <main class="max-w-4xl mx-auto w-full flex-grow flex flex-col relative z-10 px-4 md:px-8">
+        
+        <!-- Abas de Navegação -->
+        <div class="flex gap-3 mb-8 overflow-x-auto pb-2 tech-font">
+            <button onclick="changeNode('lab')" id="tab-lab" class="bg-slate-900 border border-cyan-500/50 text-cyan-400 font-bold px-6 py-2.5 rounded text-xs uppercase tracking-widest hover:bg-slate-800 transition">01. Skill Scanner (Grammar)</button>
+            <button onclick="changeNode('dilemma')" id="tab-dilemma" class="bg-transparent border border-slate-800 text-slate-500 font-bold px-6 py-2.5 rounded text-xs uppercase tracking-widest hover:bg-slate-900 transition">02. Career Dilemmas</button>
+            <button onclick="changeNode('vault')" id="tab-vault" class="bg-transparent border border-slate-800 text-slate-500 font-bold px-6 py-2.5 rounded text-xs uppercase tracking-widest hover:bg-slate-900 transition">03. Interview Video</button>
+        </div>
+
+        <!-- SECÇÃO: LABORATÓRIO DE GRAMÁTICA -->
+        <div id="section-lab" class="hud-panel p-6 md:p-12 fade-in">
+            <div class="tech-corner tl"></div><div class="tech-corner tr"></div>
+            <div class="tech-corner bl"></div><div class="tech-corner br"></div>
+            <i class="fa-solid fa-briefcase watermark-bg"></i>
+
+            <div class="flex justify-between items-end mb-8">
+                <div class="text-[0.75rem] tech-font text-white uppercase tracking-widest font-bold flex items-center gap-2" id="ex-counter">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> CANDIDATE FILE 01/20
+                </div>
+                <div class="text-[0.65rem] tech-font text-blue-400 uppercase tracking-widest bg-blue-900/20 border border-blue-500/30 px-3 py-1 rounded" id="ex-mode">
+                    MODE: LOADING...
+                </div>
+            </div>
+
+            <!-- Barra de Progresso -->
+            <div class="progress-path">
+                <div class="progress-fill" id="progress-bar" style="width: 5%"></div>
+            </div>
+
+            <div id="lab-container" class="min-h-[300px] flex flex-col justify-center items-center relative z-10">
+                <!-- Overlay Sucesso -->
+                <div id="success-overlay" class="hide absolute inset-0 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm z-20 rounded">
+                    <div class="bg-cyan-500 text-slate-950 font-black py-4 px-10 rounded text-sm uppercase tracking-widest shadow-[0_0_30px_rgba(6,182,212,0.6)] scale-110 transition-transform flex items-center gap-3">
+                        <i class="fa-solid fa-check-circle"></i> SKILL VERIFIED
+                    </div>
+                </div>
+                <div id="lab-content" class="w-full text-center"></div>
+            </div>
+
+            <div class="mt-10 flex flex-col md:flex-row justify-between items-center gap-6 pt-6 border-t border-slate-800 relative z-10">
+                <div id="undo-hint" class="text-[0.65rem] tech-font text-slate-500 uppercase opacity-0 transition-opacity">
+                    > Modify input if necessary
+                </div>
+                <div class="flex gap-4 w-full md:w-auto">
+                    <button id="verify-btn" class="hide w-full md:w-auto primary-btn py-3.5 px-10 uppercase text-xs tech-font">Run Verification</button>
+                    <button id="next-btn" onclick="nextExercise()" class="hide w-full md:w-auto bg-slate-800 border border-slate-700 text-white font-bold py-3.5 px-10 rounded uppercase text-xs hover:border-cyan-400 hover:text-cyan-400 transition tech-font">Next File ></button>
+                </div>
+            </div>
+        </div>
+
+        <!-- SECÇÃO: DILEMAS -->
+        <div id="section-dilemma" class="hide hud-panel p-8 md:p-12 fade-in">
+            <div class="tech-corner tl"></div><div class="tech-corner tr"></div>
+            <div class="tech-corner bl"></div><div class="tech-corner br"></div>
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-black mb-2 uppercase text-white tracking-tight">Career <span class="cyan-glow">Dilemmas</span></h2>
+                <p class="text-xs text-slate-400 uppercase tracking-widest tech-font">Professional Decision Scenarios</p>
+            </div>
+            <div id="dilemma-list" class="space-y-6 max-w-3xl mx-auto"></div>
+        </div>
+
+        <!-- SECÇÃO: COFRE DIGITAL -->
+        <div id="section-vault" class="hide hud-panel p-8 md:p-12 fade-in">
+            <div class="tech-corner tl"></div><div class="tech-corner tr"></div>
+            <div class="tech-corner bl"></div><div class="tech-corner br"></div>
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-black mb-2 uppercase text-white tracking-tight">Interview <span class="blue-glow">Task</span></h2>
+                <p class="text-xs text-slate-400 uppercase tracking-widest tech-font">Skill Acquisition Video</p>
+            </div>
+            <div id="vault-list" class="space-y-4 max-w-3xl mx-auto"></div>
+        </div>
+
+    </main>
+
+    <footer class="max-w-6xl mx-auto w-full text-center mt-12 mb-8 opacity-40">
+        <p class="text-[0.6rem] tech-font uppercase tracking-widest text-slate-300">Wolf Labs // A2 Grammar Engine // The Dream Job Module</p>
+    </footer>
+
+    <script>
+        // DADOS: A2 Modals (Can, Could, Should)
+        const exercises = [
+            // NOVO TIPO DE EXERCÍCIO: 'terminal' (Escrever no teclado) - Ficará sempre em #1!
+            {
+                id: 1,
+                type: 'terminal',
+                q: "ADVICE: A recruiter gives you advice before the interview. Type the missing modal verb.<br><br>\"You <span class='text-cyan-500'>[_____]</span> update your resume to include your new skills.\"",
+                a: "should",
+                starter: "One thing I should update on my resume is...",
+                feedback: "Access granted! We use 'should' to give professional advice or recommendations."
+            },
+            { 
+                id: 2, 
+                type: 'choice', 
+                q: "PRESENT ABILITY: How do you express a skill you have right now?", 
+                options: ["I should to speak three languages.", "I could speak three languages.", "I can speak three languages."], 
+                a: 2, // 'I can'
+                starter: "A useful skill I can do very well is...",
+                feedback: "Correct! We use 'can' for abilities in the present."
+            },
+            { 
+                id: 3, 
+                type: 'hunt', 
+                q: "BUG DETECTOR: Find the grammatical error in this sentence about abilities.", 
+                sentence: ["My", "new", "manager", "can", "to", "solve", "complex", "problems", "quickly."], 
+                a: 4, // 'to'
+                starter: "A problem I can solve easily is...",
+                feedback: "Bug caught! Modal verbs (can, could, should) are ALWAYS followed by the base verb without 'to'."
+            },
+            { 
+                id: 4, 
+                type: 'link', 
+                q: "SYNTAX BUILDER: Reconstruct this past ability.", 
+                nodes: [["When", "Where"], ["I", "Me"], ["was", "were"], ["young,"], ["I"], ["could", "can", "should"], ["play", "played"], ["the"], ["piano."]], 
+                a: ["When", "I", "was", "young,", "I", "could", "play", "the", "piano."],
+                starter: "When I was young, I could...",
+                feedback: "Structure verified! We use 'could' to talk about abilities we had in the past."
+            },
+            { 
+                id: 5, 
+                type: 'inline', 
+                q: "POLITE REQUEST: Asking a colleague for a favor.", 
+                parts: ["Excuse me, ", " you send me the monthly report, please?"],
+                options: ["should", "can to", "could"], 
+                a: 2, // 'could'
+                starter: "At work, I often ask: Could you...",
+                feedback: "Perfect! 'Could' is excellent for making polite requests in professional environments."
+            },
+            {
+                id: 6,
+                type: 'terminal',
+                q: "PAST ABILITY: Type the missing modal verb to describe the past.<br><br>\"Ten years ago, I <span class='text-cyan-500'>[_____]</span> work 12 hours a day without getting tired.\"",
+                a: "could",
+                starter: "Ten years ago, I could...",
+                feedback: "Correct! 'Could' is the past tense of 'can' for abilities."
+            },
+            { 
+                id: 7, 
+                type: 'hunt', 
+                q: "BUG DETECTOR: Spot the error in the supervisor's advice.", 
+                sentence: ["You", "look", "exhausted.", "You", "shouldn't", "working", "so", "late", "every", "day."], 
+                a: 5, // 'working' -> 'work'
+                starter: "To avoid exhaustion, I should...",
+                feedback: "Error isolated! After 'should' (or shouldn't), the main verb must be in its base form ('work')."
+            },
+            { 
+                id: 8, 
+                type: 'choice', 
+                q: "ASKING PERMISSION: What is the best way to ask to leave early?", 
+                options: ["Should I leave the meeting early?", "Can I leave the meeting early?", "Must I leave the meeting early?"], 
+                a: 1,
+                starter: "If I need to leave early, I usually say...",
+                feedback: "Correct! 'Can' is commonly used to ask for permission."
+            },
+            { 
+                id: 9, 
+                type: 'inline', 
+                q: "GIVING ADVICE: The salary is very low.", 
+                parts: ["I saw the contract. I think you ", " accept the job offer."],
+                options: ["can't", "could", "shouldn't"], 
+                a: 2, // 'shouldn't'
+                starter: "I wouldn't accept a job if...",
+                feedback: "Exactly. 'Shouldn't' is used to give strong advice against doing something."
+            },
+            { 
+                id: 10, 
+                type: 'link', 
+                q: "SYNTAX BUILDER: Giving recommendations to a friend.", 
+                nodes: [["You"], ["should", "can", "could"], ["ask", "to ask", "asking"], ["for"], ["a"], ["higher", "high"], ["salary."]], 
+                a: ["You", "should", "ask", "for", "a", "higher", "salary."],
+                starter: "Before accepting a job, you should...",
+                feedback: "Syntax valid! 'Should' + base verb ('ask') is the correct formula for advice."
+            },
+            {
+                id: 11,
+                type: 'terminal',
+                q: "PRESENT ABILITY (Negative): Type the correct contraction.<br><br>\"I <span class='text-cyan-500'>[_____]</span> use that complex software yet, but I'm learning.\"",
+                a: "can't",
+                starter: "One professional skill I can't do yet is...",
+                feedback: "Verified! 'Can't' (or cannot) shows a lack of ability in the present."
+            },
+            { 
+                id: 12, 
+                type: 'hunt', 
+                q: "BUG DETECTOR: Find the mistake in this polite request.", 
+                sentence: ["Excuse", "me,", "could", "you", "repeating", "the", "interview", "question,", "please?"], 
+                a: 4, // 'repeating' -> 'repeat'
+                starter: "During an interview, it's okay to ask...",
+                feedback: "Bug fixed! It must be 'Could you repeat'. No '-ing' after modals."
+            },
+            { 
+                id: 13, 
+                type: 'inline', 
+                q: "PAST ABILITY (Negative): The missed deadline.", 
+                parts: ["We ", " finish the project yesterday because the server was down."],
+                options: ["shouldn't", "couldn't", "can't"], 
+                a: 1, // 'couldn't'
+                feedback: "Correct. We use 'couldn't' for a lack of ability or impossibility in the past."
+            },
+            { 
+                id: 14, 
+                type: 'choice', 
+                q: "SUGGESTIONS: Suggesting an idea in a meeting.", 
+                options: ["We should to hire a new designer.", "We could hire a new designer.", "We can hiring a new designer."], 
+                a: 1, // 'could hire'
+                feedback: "Great! 'Could' is often used to make polite or gentle suggestions (possibilities)."
+            },
+            { 
+                id: 15, 
+                type: 'link', 
+                q: "SYNTAX BUILDER: Preparing for the interview.", 
+                nodes: [["What"], ["should", "can", "could"], ["I"], ["wear", "to wear"], ["to"], ["the"], ["interview?"]], 
+                a: ["What", "should", "I", "wear", "to", "the", "interview?"],
+                feedback: "Perfect question structure for asking for advice: Wh-word + should + subject + base verb."
+            },
+            {
+                id: 16,
+                type: 'terminal',
+                q: "ABILITY: Type the missing modal verb.<br><br>\"My new boss <span class='text-cyan-500'>[_____]</span> speak Japanese fluently.\"",
+                a: "can",
+                feedback: "Correct! Simple present ability uses 'can'."
+            },
+            { 
+                id: 17, 
+                type: 'hunt', 
+                q: "BUG DETECTOR: Advice structure error.", 
+                sentence: ["If", "you", "want", "the", "promotion,", "you", "should", "to", "talk", "to", "the", "manager."], 
+                a: 7, // 'to'
+                feedback: "Correct! Drop the 'to'. It's simply 'you should talk'."
+            },
+            { 
+                id: 18, 
+                type: 'inline', 
+                q: "PAST ABILITY: Talking about childhood.", 
+                parts: ["When I was a kid, I ", " run extremely fast."],
+                options: ["can", "should", "could"], 
+                a: 2, // 'could'
+                feedback: "Exactly. 'Could' expresses a general ability in the past."
+            },
+            { 
+                id: 19, 
+                type: 'choice', 
+                q: "NEGATIVE ADVICE: First day at work.", 
+                options: ["You don't should arrive late.", "You shouldn't arrive late.", "You shouldn't to arrive late."], 
+                a: 1,
+                feedback: "Spot on! The negative of should is 'should not' or 'shouldn't'."
+            },
+            { 
+                id: 20, 
+                type: 'link', 
+                q: "SYNTAX BUILDER: Final evaluation.", 
+                nodes: [["She"], ["can", "could", "should"], ["design"], ["amazing"], ["websites"], ["for"], ["clients."]], 
+                a: ["She", "can", "design", "amazing", "websites", "for", "clients."],
+                feedback: "System Mastery Complete! You have successfully demonstrated competence with Can, Could, and Should."
+            }
+        ];
+
+        // Dilemas: Dream Job (Career Scenarios)
+        const dilemmas = [
+            { title: "PASSION VS PROFIT", q: "You have two job offers: Job A is your absolute dream job but pays a very low salary. Job B is boring and stressful, but pays double the money. What should you do?", starters: ["I believe it is better to choose...", "Because happiness in a job is...", "On the other hand, money can..."] },
+            { title: "THE CAREER PIVOT", q: "A friend wants to change careers to become a programmer, but they feel they are too old (40 years old) and don't have the skills. Give them advice.", starters: ["I think you should...", "You shouldn't worry about...", "If you study hard, you could..."] },
+            { title: "THE PROMOTION TRAP", q: "You were offered a promotion to manager. It has more money, but you will work 60 hours a week and lose your weekends. Can you handle it? Should you accept?", starters: ["If I accept the job, I could...", "However, I shouldn't sacrifice my...", "My final decision is..."] }
+        ];
+
+        // Cofre: Entrevista (Video Homework)
+        const vaultQuestions = [
+            { q: "Task: Record a 60-90 second video discussing a NEW SKILL you want to learn this year.", s: "Imagine you are explaining this to a recruiter or a mentor." },
+            { q: "Requirement 1: Explain WHY you want to learn it.", s: "Use 'should': e.g., 'I should learn Python because...'" },
+            { q: "Requirement 2: Explain HOW it will help you.", s: "Use 'could/can': e.g., 'With this skill, I could find a better job / I can create my own apps.'" },
+            { q: "Format:", s: "Upload the video to the WOLF Portal before the next session." }
+        ];
+
+        let currentIdx = 0;
+        let score = 0;
+        let selectedIndices = [];
+        let selectedBug = null;
+        let selectedChoice = null;
+
+        const labContent = document.getElementById('lab-content');
+        const verifyBtn = document.getElementById('verify-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const progressBar = document.getElementById('progress-bar');
+        const accuracyText = document.getElementById('accuracy-display');
+        const undoHint = document.getElementById('undo-hint');
+        const successOverlay = document.getElementById('success-overlay');
+
+        function init() {
+            // Algoritmo Fisher-Yates: Embaralhar TUDO EXCETO o primeiro exercício (Terminal)
+            const firstEx = exercises.shift(); // Remove o #1 (Terminal)
+            shuffleFisherYates(exercises);    // Embaralha o resto
+            exercises.unshift(firstEx);       // Coloca o #1 de volta no topo
+            
+            renderExercise();
+            renderVault();
+            renderDilemmas();
+            changeNode('lab');
+        }
+
+        // Função robusta de embaralhamento (Fisher-Yates)
+        function shuffleFisherYates(array) {
+            for (let i = array.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [array[i], array[j]] = [array[j], array[i]];
+            }
+            return array;
+        }
+
+        function shuffle(array) {
+            return shuffleFisherYates([...array]);
+        }
+
+        function renderExercise() {
+            const ex = exercises[currentIdx];
+            if (!labContent) return;
+            labContent.innerHTML = '';
+            verifyBtn.classList.add('hide');
+            nextBtn.classList.add('hide');
+            undoHint.classList.add('opacity-0');
+            successOverlay.classList.add('hide');
+            
+            selectedIndices = [];
+            selectedBug = null;
+            selectedChoice = null;
+
+            document.getElementById('ex-counter').innerHTML = `<span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span> CANDIDATE FILE ${String(currentIdx + 1).padStart(2, '0')}/${exercises.length}`;
+            
+            let modeName = "MULTIPLE CHOICE";
+            if(ex.type === 'hunt') modeName = "BUG DETECTOR";
+            if(ex.type === 'link') modeName = "SYNTAX BUILDER";
+            if(ex.type === 'inline') modeName = "INLINE SELECTOR";
+            if(ex.type === 'terminal') modeName = "TERMINAL INPUT";
+            document.getElementById('ex-mode').innerText = `MODE: ${modeName}`;
+            
+            progressBar.style.width = `${((currentIdx) / exercises.length) * 100}%`;
+
+            let html = `<h2 class="text-xl md:text-2xl font-bold mb-8 text-white max-w-2xl mx-auto leading-relaxed whitespace-pre-line">${ex.q}</h2>`;
+
+            // Renderizar Novo Tipo: Terminal
+            if(ex.type === 'terminal') {
+                html += `
+                <div class="terminal-box p-8 max-w-xl mx-auto flex flex-col items-center justify-center mt-4">
+                    <p class="text-cyan-600 text-xs tech-font mb-4 uppercase tracking-widest">> Awaiting manual override...</p>
+                    <div class="flex items-center gap-3">
+                        <span class="text-cyan-500 font-bold text-xl">></span>
+                        <input type="text" id="terminal-input" class="terminal-input" autocomplete="off" placeholder="type here" onkeyup="checkTerminalInput(this)">
+                    </div>
+                </div>`;
+            }
+            // Selector Integrado (Inline)
+            else if(ex.type === 'inline') {
+                html += `<div class="text-xl md:text-2xl font-medium leading-loose mt-4 bg-black/40 p-6 rounded-lg border border-slate-800 shadow-inner max-w-2xl mx-auto text-white flex flex-wrap items-center justify-center gap-2">
+                    <span>${ex.parts[0]}</span>
+                    <button id="inline-btn" class="inline-btn" data-idx="-1" onclick="cycleInline(this)">[...]</button>
+                    <span>${ex.parts[1]}</span>
+                </div>`;
+            } else if(ex.type === 'choice') {
+                let shuffledOptions = ex.options.map((opt, i) => ({ text: opt, originalIdx: i }));
+                shuffledOptions = shuffle(shuffledOptions);
+                html += `<div class="grid grid-cols-1 gap-3 w-full max-w-xl mx-auto">`;
+                shuffledOptions.forEach((optObj) => {
+                    html += `<button onclick="handleChoice(${optObj.originalIdx}, this)" class="choice-btn tech-font text-sm md:text-base">${optObj.text}</button>`;
+                });
+                html += `</div>`;
+            } else if(ex.type === 'hunt') {
+                html += `<div class="text-xl font-medium leading-loose mt-4 bg-black/40 p-6 rounded-lg border border-slate-800 shadow-inner max-w-2xl mx-auto">`;
+                ex.sentence.forEach((word, i) => {
+                    html += `<span onclick="handleBug(${i}, this)" class="bug-word">${word}</span>`;
+                });
+                html += `</div>`;
+            } else if(ex.type === 'link') {
+                html += `<div class="flex flex-wrap justify-center gap-3 w-full mt-4 bg-black/40 p-8 rounded-lg border border-slate-800 max-w-3xl mx-auto">`;
+                ex.nodes.forEach((group, gIdx) => {
+                    let shuffledGroup = group.map((node, i) => ({ text: node, originalIdx: i }));
+                    shuffledGroup = shuffle(shuffledGroup);
+                    html += `<div class="flex flex-col gap-2">`;
+                    shuffledGroup.forEach((nodeObj) => {
+                        html += `<div onclick="handleLink(${gIdx}, ${nodeObj.originalIdx}, this)" class="link-node">${nodeObj.text}</div>`;
+                    });
+                    html += `</div>`;
+                });
+                html += `</div>`;
+            }
+
+            labContent.innerHTML = html;
+
+            // Focar automaticamente no input se for terminal
+            if(ex.type === 'terminal') {
+                setTimeout(() => { document.getElementById('terminal-input').focus(); }, 100);
+            }
+        }
+
+        // Lógica Terminal
+        function checkTerminalInput(el) {
+            if(el.value.trim().length > 1) {
+                verifyBtn.classList.remove('hide');
+                verifyBtn.onclick = verifyTerminal;
+            } else {
+                verifyBtn.classList.add('hide');
+            }
+            
+            // Permitir submeter com "Enter"
+            if (event.key === "Enter") {
+                verifyTerminal();
+            }
+        }
+
+        // Lógica Botão Inline
+        function cycleInline(el) {
+            const ex = exercises[currentIdx];
+            let idx = parseInt(el.getAttribute('data-idx'));
+            idx = (idx + 1) % ex.options.length;
+            el.setAttribute('data-idx', idx);
+            el.innerText = ex.options[idx];
+            el.classList.add('active');
+            selectedChoice = idx;
+            verifyBtn.classList.remove('hide');
+            verifyBtn.onclick = verifyInline;
+            undoHint.classList.remove('opacity-0');
+        }
+
+        // Lógica Múltipla Escolha
+        function handleChoice(i, el) {
+            const all = document.querySelectorAll('.choice-btn');
+            if(selectedChoice === i) {
+                selectedChoice = null; el.classList.remove('selected'); verifyBtn.classList.add('hide'); undoHint.classList.add('opacity-0');
+            } else {
+                all.forEach(e => e.classList.remove('selected')); el.classList.add('selected'); selectedChoice = i;
+                verifyBtn.classList.remove('hide'); verifyBtn.onclick = verifyChoice; undoHint.classList.remove('opacity-0');
+            }
+        }
+
+        // Lógica Bug Detector
+        function handleBug(i, el) {
+            const all = document.querySelectorAll('.bug-word');
+            if(selectedBug === i) {
+                selectedBug = null; el.classList.remove('selected'); verifyBtn.classList.add('hide'); undoHint.classList.add('opacity-0');
+            } else {
+                all.forEach(e => e.classList.remove('selected')); el.classList.add('selected'); selectedBug = i;
+                verifyBtn.classList.remove('hide'); verifyBtn.onclick = verifyBug; undoHint.classList.remove('opacity-0');
+            }
+        }
+
+        // Lógica Syntax Builder
+        function handleLink(gIdx, originalIdx, el) {
+            const groupEls = el.parentElement.querySelectorAll('.link-node');
+            if(selectedIndices[gIdx] === originalIdx) {
+                el.classList.remove('selected'); selectedIndices[gIdx] = undefined;
+            } else {
+                groupEls.forEach(e => e.classList.remove('selected')); el.classList.add('selected'); selectedIndices[gIdx] = originalIdx;
+            }
+            const allSet = selectedIndices.filter(x => x !== undefined).length === exercises[currentIdx].nodes.length;
+            verifyBtn.classList.toggle('hide', !allSet);
+            undoHint.classList.toggle('opacity-0', !selectedIndices.some(x => x !== undefined));
+            if(allSet) verifyBtn.onclick = verifyLink;
+        }
+
+        // Funções Validação
+        function verifyTerminal() { 
+            const inputVal = document.getElementById('terminal-input').value.toLowerCase().trim();
+            // Tratar casos de aspas se o aluno as colocar sem querer
+            const cleanInput = inputVal.replace(/['"]+/g, '');
+            const cleanAnswer = exercises[currentIdx].a.toLowerCase().replace(/['"]+/g, '');
+            finishEx(cleanInput === cleanAnswer); 
+        }
+        function verifyInline() { finishEx(selectedChoice === exercises[currentIdx].a); }
+        function verifyChoice() { finishEx(selectedChoice === exercises[currentIdx].a); }
+        function verifyBug() { finishEx(selectedBug === exercises[currentIdx].a); }
+        function verifyLink() {
+            const ex = exercises[currentIdx];
+            const isCorrect = selectedIndices.every((val, i) => val === ex.nodes[i].indexOf(ex.a[i]));
+            finishEx(isCorrect);
+        }
+
+        // Feedback / Finalizar
+        function finishEx(isCorrect) {
+            verifyBtn.classList.add('hide');
+            undoHint.classList.add('opacity-0');
+            const ex = exercises[currentIdx];
+            
+            // Desativar input do terminal se existir
+            const termInput = document.getElementById('terminal-input');
+            if(termInput) termInput.disabled = true;
+
+            if(isCorrect) {
+                triggerSuccess();
+                updateAccuracy(1);
+                let feedbackHtml = `
+                    <div class="mt-8 fade-in text-left max-w-2xl mx-auto">
+                        <div class="bg-slate-900 border-l-4 border-cyan-500 p-5 rounded-r">
+                            <span class="text-[0.65rem] font-bold text-cyan-400 uppercase tracking-widest block mb-2 tech-font">System Analysis:</span>
+                            <p class="text-sm text-slate-300">${ex.feedback || 'Syntax valid. Proceed to next file.'}</p>
+                        </div>
+                `;
+                if(ex.starter) {
+                    feedbackHtml += `
+                        <div class="bg-gradient-to-r from-cyan-900/20 to-transparent border-l-2 border-cyan-500 p-4 rounded-r mt-4 text-left">
+                            <span class="text-[0.6rem] font-bold text-white uppercase tracking-widest block mb-2 tech-font">Speaking Starter:</span>
+                            <p class="text-sm italic text-slate-400">"> ${ex.starter}"</p>
+                        </div>
+                    `;
+                }
+                feedbackHtml += `</div>`;
+                labContent.innerHTML += feedbackHtml;
+            } else {
+                const labPanel = document.getElementById('section-lab');
+                labPanel.style.border = "1px solid #f43f5e"; 
+                setTimeout(() => labPanel.style.border = "1px solid rgba(6, 182, 212, 0.2)", 1000);
+                if(termInput) {
+                    termInput.disabled = false;
+                    termInput.value = '';
+                    termInput.focus();
+                }
+            }
+            if(isCorrect) nextBtn.classList.remove('hide');
+        }
+
+        // Animação de sucesso
+        function triggerSuccess() {
+            successOverlay.classList.remove('hide');
+            setTimeout(() => successOverlay.classList.add('hide'), 800);
+        }
+
+        // Pontuação
+        function updateAccuracy(pts) { score += pts; accuracyText.innerText = `${Math.round((score / exercises.length) * 100)}%`; }
+
+        function nextExercise() {
+            currentIdx++;
+            if(currentIdx < exercises.length) renderExercise();
+            else finishLab();
+        }
+
+        // Fim
+        function finishLab() {
+            labContent.innerHTML = `
+                <div class="text-center py-12 fade-in">
+                    <i class="fa-solid fa-medal text-6xl text-cyan-500 mb-6"></i>
+                    <h1 class="text-5xl font-black text-white mb-6 uppercase tracking-tighter">ASSESSMENT <span class="text-cyan-500">COMPLETE</span></h1>
+                    <p class="text-slate-400 mb-10 max-w-md mx-auto text-sm leading-relaxed">Mission accomplished. You have successfully demonstrated mastery of <strong>Modal Verbs (Can, Could, Should)</strong>. You are now cleared for career advising.</p>
+                    <button onclick="changeNode('dilemma')" class="primary-btn py-4 px-12 text-sm tech-font">Access Dilemmas</button>
+                </div>`;
+            progressBar.style.width = "100%";
+        }
+
+        // Renderizar Dilemas
+        function renderDilemmas() {
+            const container = document.getElementById('dilemma-list');
+            if (!container) return;
+            dilemmas.forEach((d, i) => {
+                const div = document.createElement('div');
+                div.className = 'bg-slate-900 hover:bg-slate-800 transition border border-slate-800 p-8 rounded-lg fade-in';
+                div.innerHTML = `
+                    <div class="flex items-center gap-4 mb-5">
+                        <span class="bg-cyan-900/30 text-cyan-400 border border-cyan-500/30 tech-font font-bold px-3 py-1 text-[0.65rem] rounded uppercase tracking-widest">SCENARIO 0${i+1}</span>
+                        <h3 class="text-xl font-bold text-white uppercase">${d.title}</h3>
+                    </div>
+                    <p class="text-slate-300 mb-6 text-sm leading-relaxed">${d.q}</p>
+                    <div class="bg-black/40 p-5 rounded border border-white/5">
+                        <span class="text-[0.65rem] text-slate-500 uppercase tracking-widest block mb-3 font-bold tech-font">Speaking Toolkit:</span>
+                        <ul class="text-sm text-slate-400 italic space-y-3">
+                            ${d.starters.map(s => `<li><span class="text-cyan-500 font-bold mr-2">></span>${s}</li>`).join('')}
+                        </ul>
+                    </div>`;
+                container.appendChild(div);
+            });
+        }
+
+        // Renderizar Cofre (Video Interview)
+        function renderVault() {
+            const list = document.getElementById('vault-list');
+            if (!list) return;
+            vaultQuestions.forEach((v, i) => {
+                const item = document.createElement('div');
+                item.className = 'bg-slate-900 p-6 rounded-lg fade-in flex flex-col md:flex-row gap-6 items-start md:items-center hover:bg-slate-800 transition border border-slate-800';
+                item.style.animationDelay = `${i * 0.05}s`;
+                item.innerHTML = `
+                    <div class="w-12 h-12 bg-black rounded border border-slate-700 flex items-center justify-center flex-shrink-0 text-white shadow-inner">
+                        <i class="fa-solid fa-video text-blue-500"></i>
+                    </div>
+                    <div class="flex-grow">
+                        <p class="text-white font-bold mb-2 text-sm">${v.q}</p>
+                        <p class="text-xs text-slate-400 tech-font">Info: <span class="italic text-slate-500">"${v.s}"</span></p>
+                    </div>
+                `;
+                list.appendChild(item);
+            });
+        }
+
+        // Alternar Tabs
+        function changeNode(mode) {
+            document.querySelectorAll('.hud-panel').forEach(p => p.classList.add('hide'));
+            document.querySelectorAll('button[id^="tab-"]').forEach(b => {
+                b.classList.remove('border-cyan-500/50', 'text-cyan-400', 'bg-slate-900');
+                b.classList.add('border-slate-800', 'text-slate-500', 'bg-transparent');
+            });
+            const targetSection = document.getElementById(`section-${mode}`);
+            const targetTab = document.getElementById(`tab-${mode}`);
+            if (targetSection) targetSection.classList.remove('hide');
+            if (targetTab) {
+                targetTab.classList.remove('border-slate-800', 'text-slate-500', 'bg-transparent');
+                targetTab.classList.add('border-cyan-500/50', 'text-cyan-400', 'bg-slate-900');
+            }
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>
